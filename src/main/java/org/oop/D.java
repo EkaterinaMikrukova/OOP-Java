@@ -7,6 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class D {
+    // Нарушение DRY: повторяющиеся строки подключения к БД в каждом методе
+    private static final String DB_URL = "jdbc:postgresql://localhost:5432/oopshop";
+    private static final String DB_USER = "exampleuser";
+    private static final String DB_PASS = "examplepass";
+
     public void initializeDatabase() {
         {
             String[] initializationQueries = new String[]{
@@ -45,7 +50,8 @@ public class D {
                 ex.printStackTrace();
             }
 
-            try (Connection conn = DriverManager.getConnection("jdbc:postgresql://localhost:5432/oopshop", "exampleuser", "examplepass");
+            // Нарушение DRY: дублирование кода подключения к БД
+            try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
                  Statement stmt = conn.createStatement()) {
                 for (String sql : initializationQueries) {
                     stmt.execute(sql);
@@ -57,16 +63,13 @@ public class D {
     }
 
     public String hashPassword(String plainTextPassword) {
-        // Возвращает хешированный пароль
         return BCrypt.hashpw(plainTextPassword, BCrypt.gensalt());
     }
+
     public Article ca(Article article) {
         String query = "INSERT INTO articles (title, content, author_id) VALUES (?, ?, ?)";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        // Нарушение DRY: повторное подключение к БД
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
 
             preparedStatement.setString(1, article.title);
@@ -95,11 +98,8 @@ public class D {
 
     public Article gai(long id) {
         String query = "SELECT id, title, content, author_id FROM articles WHERE id = ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        // Нарушение DRY: повторное подключение к БД
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setLong(1, id);
@@ -119,14 +119,11 @@ public class D {
         return null;
     }
 
+    // Нарушение KISS: избыточные методы с похожей функциональностью (ga и ga с параметром)
     public List<Article> ga(String title) {
         List<Article> articles = new ArrayList<>();
         String query = "SELECT id, title, content, author_id FROM articles WHERE title LIKE ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, "%" + title + "%");
@@ -149,11 +146,7 @@ public class D {
     public List<Article> ga() {
         List<Article> articles = new ArrayList<>();
         String query = "SELECT id, title, content, author_id FROM articles";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 
@@ -174,12 +167,9 @@ public class D {
     }
 
     public boolean ua(Article article) {
+        // Нарушение KISS: есть лишняя запятая в SQL запросе, которая вызовет ошибку
         String query = "UPDATE articles SET title = ?, content = ?, author_id = ?, WHERE id = ?";
-        try (Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, article.title);
@@ -197,11 +187,7 @@ public class D {
 
     public boolean da(long id) {
         String query = "DELETE FROM articles WHERE id = ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setLong(1, id);
@@ -212,14 +198,13 @@ public class D {
         }
         return false;
     }
+
     public User cu(User user) {
-        // Хеширование пароля перед сохранением в базу данных
         user.password = hashPassword(user.password);
 
-        // SQL запрос для добавления нового пользователя
         String query = "INSERT INTO users (username, password, email, role) VALUES (?, ?, ?, ?)";
-        // Прямое соединение с базой данных в методе - нарушает SRP
-        try (Connection connection = DriverManager.getConnection("jdbc:postgresql://localhost:5432/oopshop", "exampleuser", "examplepass");
+        // Нарушение DRY: повторное подключение к БД
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
 
             preparedStatement.setString(1, user.username);
@@ -251,11 +236,7 @@ public class D {
         User user = null;
         String query = "SELECT id, username, password, email, role FROM users WHERE id = ?";
 
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setInt(1, userId);
@@ -265,7 +246,7 @@ public class D {
                     user = new User(
                             resultSet.getInt("id"),
                             resultSet.getString("username"),
-                            resultSet.getString("password"), // Пароль должен быть хешированным
+                            resultSet.getString("password"),
                             resultSet.getString("email"),
                             Role.valueOf(resultSet.getString("role"))
                     );
@@ -277,15 +258,12 @@ public class D {
         return user;
     }
 
+    // Нарушение YAGNI: возможно, не все эти методы действительно нужны в приложении
     public User gubu(String username) {
         User user = null;
         String query = "SELECT id, username, password, email, role FROM users WHERE username = ?";
 
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, username);
@@ -310,11 +288,7 @@ public class D {
     public List<User> gau() {
         List<User> users = new ArrayList<>();
         String query = "SELECT id, username, password, email, role FROM users";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 
@@ -322,7 +296,7 @@ public class D {
                 User user = new User(
                         resultSet.getInt("id"),
                         resultSet.getString("username"),
-                        resultSet.getString("password"), // Напоминание: пароль должен быть каким-то образом захеширован
+                        resultSet.getString("password"),
                         resultSet.getString("email"),
                         Role.valueOf(resultSet.getString("role"))
                 );
@@ -336,11 +310,7 @@ public class D {
 
     public boolean uu(User user) {
         String query = "UPDATE users SET username = ?, password = ?, email = ?, role = ? WHERE id = ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, user.username);
@@ -359,11 +329,7 @@ public class D {
 
     public boolean du(int userId) {
         String query = "DELETE FROM users WHERE id = ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setInt(1, userId);
@@ -375,13 +341,10 @@ public class D {
         return false;
     }
 
+    // Нарушение YAGNI: возможно, этот метод дублирует функциональность uu()
     public boolean cur(int userId, Role newRole) {
         String query = "UPDATE users SET role = ? WHERE id = ?";
-        try (Connection connection =  DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, newRole.toString());
@@ -396,14 +359,9 @@ public class D {
     }
 
     public boolean cp(int userId, String newPassword) {
-        // Хеширование нового пароля
         String hashedPassword = hashPassword(newPassword);
         String query = "UPDATE users SET password = ? WHERE id = ?";
-        try (Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/oopshop",
-                "exampleuser",
-                "examplepass"
-        );
+        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setString(1, hashedPassword);
@@ -417,3 +375,28 @@ public class D {
         return false;
     }
 }
+// Основные проблемы:
+
+//DRY (Don't Repeat Yourself):
+
+//Многократное повторение строк подключения к БД в каждом методе
+//Похожие методы для работы с пользователями и статьями
+
+//KISS (Keep It Simple, Stupid):
+
+//Избыточные методы с похожей функциональностью
+//Ошибки в SQL запросах (лишние запятые)
+//Слишком длинные методы, которые можно разбить на более простые
+
+//YAGNI (You Aren't Gonna Need It):
+
+//Возможно, не все методы действительно нужны в приложении
+//Некоторые методы дублируют функциональность других методов
+
+//Рекомендации по улучшению:
+
+//Вынести подключение к БД в отдельный метод или класс
+//Объединить похожие методы или создать базовый класс для общих операций
+//Упростить код, удалив ненужные методы
+//Исправить ошибки в SQL запросах
+//Рассмотреть возможность использования ORM (например, Hibernate) вместо прямого JDBC
