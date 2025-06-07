@@ -18,6 +18,7 @@ public class Main {
 
         while (true) {
             if (!isLoggedIn) {
+                // Нарушение DRY: дублирование текстовых констант (можно вынести в отдельные константы)
                 System.out.println("Главное меню:");
                 System.out.println("1. Авторизоваться");
                 System.out.println("2. Зарегистрироваться");
@@ -39,6 +40,8 @@ public class Main {
                         break;
                 }
             } else {
+                // Нарушение KISS: слишком много пунктов меню (можно сгруппировать)
+                // Нарушение DRY: дублирование пунктов меню (9 и 10 - одни и те же действия)
                 System.out.println("Меню действий:");
                 System.out.println("1. Разлогиниться");
                 System.out.println("2. Создать статью");
@@ -48,15 +51,15 @@ public class Main {
                 System.out.println("6. Удалить пользователя");
                 System.out.println("7. Изменить пароль пользователя");
                 System.out.println("8. Посмотреть всех пользователя");
-                System.out.println("9. Добавить статью");
-                System.out.println("10. Посмотреть все статьи");
+                System.out.println("9. Добавить статью");  // Дублирует пункт 2
+                System.out.println("10. Посмотреть все статьи");  // Дублирует пункт 3
                 System.out.println("11. Удалить статью");
                 System.out.println("12. Искать статью по заголовку");
                 System.out.println("13. Выйти");
                 System.out.print("Выберите опцию: ");
                 choosenOption = scanner.nextLine();
                 switch (choosenOption) {
-                    //... Previous Switch Cases Omitted ...
+                    // ... предыдущие case ...
                     case "5":
                         addUser(database);
                         break;
@@ -69,10 +72,10 @@ public class Main {
                     case "8":
                         listAllUsers(database);
                         break;
-                    case "9":
+                    case "9":  // Дублирующий функционал
                         addArticle(database);
                         break;
-                    case "10":
+                    case "10":  // Дублирующий функционал
                         listAllArticles(database);
                         break;
                     case "11":
@@ -92,6 +95,7 @@ public class Main {
         }
     }
 
+    // Нарушение DRY: этот метод почти не используется (используется только в manageUsers)
     static void printMenu(String title, List<String> options) {
         System.out.println(title);
         for (int i = 0; i < options.size(); i++) {
@@ -99,6 +103,7 @@ public class Main {
         }
     }
 
+    // Нарушение DRY: этот метод используется только в manageUsers
     static int getChoice(List<String> options) {
         while (true) {
             try {
@@ -157,6 +162,7 @@ public class Main {
         }
     }
 
+    // Нарушение DRY: дублирование с методом addArticle (почти идентичный функционал)
     static void createArticle(D database) {
         System.out.print("Enter article title: ");
         String title = scanner.nextLine();
@@ -171,6 +177,7 @@ public class Main {
         }
     }
 
+    // Нарушение DRY: дублирование с методом listAllArticles (почти идентичный функционал)
     static void viewArticles(D database) {
         List<Article> articles = database.ga();
         if (articles.isEmpty()) {
@@ -182,6 +189,7 @@ public class Main {
         }
     }
 
+    // Нарушение YAGNI: метод не используется в текущей реализации
     static void deleteUser(long userId, D database) {
         if (isAdministrator) {
             boolean deleted = database.du((int) userId);
@@ -195,7 +203,7 @@ public class Main {
         }
     }
 
-    // Метод для просмотра всех статей
+    // Нарушение DRY: дублирование с viewArticles и listAllArticles
     static void viewAllArticles(D database) {
         List<Article> articles = database.ga();
         if (articles.isEmpty()) {
@@ -207,7 +215,7 @@ public class Main {
         }
     }
 
-    // Метод для добавления статьи
+    // Нарушение YAGNI: метод не используется в текущей реализации
     static void addArticle(String title, String content, D database) {
         Article article = new Article(null, title, content, loggedInUserId);
         Article addedArticle = database.ca(article);
@@ -218,7 +226,7 @@ public class Main {
         }
     }
 
-    // Метод для удаления статьи
+    // Нарушение YAGNI: метод не используется в текущей реализации
     static void removeArticle(long articleId, D database) {
         boolean removed = database.da(articleId);
         if (removed) {
@@ -228,6 +236,7 @@ public class Main {
         }
     }
 
+    // Нарушение YAGNI: метод не используется в текущей реализации
     static void changeUserRole(long userId, Role newRole, D database) {
         if (isAdministrator) {
             boolean updated = database.cur((int) userId, newRole);
@@ -241,6 +250,7 @@ public class Main {
         }
     }
 
+    // Нарушение YAGNI: метод не используется в текущей реализации
     static void changeUserPassword(long userId, String newPassword, D database) {
         boolean updated = database.cp((int) userId, newPassword);
         if (updated) {
@@ -250,30 +260,32 @@ public class Main {
         }
     }
 
+    // Нарушение KISS: слишком сложная логика для простого меню
     static void manageUsers(D database) {
         printMenu("User Management", Arrays.asList("Add User", "Change Password", "Delete User", "View All Users", "Go Back"));
         int choice = getChoice(Arrays.asList("Add User", "Change Password", "Delete User", "View All Users", "Go Back"));
         switch (choice) {
             case 1:
-                addUser(database); // method name does not match action exactly
+                addUser(database); // Несоответствие имен методов и действий
                 break;
             case 2:
-                changeUserPassword(database); // method name does not match action exactly
+                changeUserPassword(database); // Несоответствие имен методов и действий
                 break;
             case 3:
-                deleteUser(database); // method name does not match action exactly
+                deleteUser(database); // Несоответствие имен методов и действий
                 break;
             case 4:
-                listAllUsers(database); // method name does not match action exactly
+                listAllUsers(database); // Несоответствие имен методов и действий
                 break;
             case 5:
-                printMenu("Main Menu", Arrays.asList("Войти", "Зарегистрироваться", "Выйти")); // Incorrect menu for "Go Back"
+                printMenu("Main Menu", Arrays.asList("Войти", "Зарегистрироваться", "Выйти")); // Неправильное меню для "Go Back"
                 break;
         }
     }
+
     static void addUser(D database) {
         System.out.print("Имя пользователя: ");
-        String u = scanner.nextLine();
+        String u = scanner.nextLine(); // Нарушение KISS: неочевидные имена переменных
         System.out.print("Пароль: ");
         String p = scanner.nextLine();
         System.out.print("Email: ");
@@ -286,7 +298,7 @@ public class Main {
 
     static void deleteUser(D database) {
         System.out.print("Введите ID пользователя для удаления: ");
-        int i = Integer.parseInt(scanner.nextLine());
+        int i = Integer.parseInt(scanner.nextLine()); // Нарушение KISS: неочевидное имя переменной
         if(database.du(i)) System.out.println("Успешно удален!");
         else System.out.println("Ошибка при удалении пользователя.");
     }
@@ -295,7 +307,7 @@ public class Main {
         System.out.print("Введите ID пользователя: ");
         int id = Integer.parseInt(scanner.nextLine());
         System.out.print("Введите новый пароль: ");
-        String np = scanner.nextLine();
+        String np = scanner.nextLine(); // Нарушение KISS: неочевидное имя переменной
         if(database.cp(id, np)) System.out.println("Пароль изменен!");
         else System.out.println("Ошибка при изменении пароля.");
     }
@@ -307,7 +319,7 @@ public class Main {
 
     static void addArticle(D database) {
         System.out.print("Введите название статьи: ");
-        String t = scanner.nextLine();
+        String t = scanner.nextLine(); // Нарушение KISS: неочевидное имя переменной
         System.out.print("Введите содержимое статьи: ");
         String c = scanner.nextLine();
 
@@ -335,3 +347,28 @@ public class Main {
         foundArticles.forEach(a -> System.out.println("ID: " + a.id + ", Заголовок: " + a.title));
     }
 }
+//Основные проблемы:
+
+//DRY (Don't Repeat Yourself):
+//
+//Дублирование пунктов меню (например, просмотр статей под пунктами 3 и 10)
+//Дублирование методов с одинаковой функциональностью (createArticle и addArticle, viewArticles и listAllArticles)
+//Повторяющиеся текстовые константы в меню
+
+//KISS (Keep It Simple, Stupid):
+
+//Слишком большое и сложное главное меню
+//Использование неочевидных однобуквенных имен переменных (u, p, e, t, c и т.д.)
+//Сложная логика в manageUsers с несоответствием имен методов и действий
+
+//YAGNI (You Aren't Gonna Need It):
+
+//Множество неиспользуемых методов (deleteUser(long, D), addArticle(String, String, D), removeArticle и др.)
+//Избыточные методы для работы со статьями и пользователями
+//Рекомендации по улучшению:
+//Упростить меню, убрав дублирующиеся пункты
+//Удалить неиспользуемые методы
+//Объединить дублирующиеся методы
+//Использовать более понятные имена переменных
+//Вынести текстовые константы в отдельный класс
+//Реорганизовать manageUsers для более простой навигации
