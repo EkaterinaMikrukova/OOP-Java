@@ -4,6 +4,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
+//DRY / KISS
+//Меню для авторизованного пользователя реализовано как большой блок println + switch.
+// При этом есть отдельный метод printMenu, который почти не используется.
+// Это приводит к дублированию текста меню и усложняет поддержку.
+// Рекомендация: использовать printMenu и getChoice для всех меню, хранить список опций в коллекции и печатать его централизованно.
+// Так структура станет проще и не придется править строки в нескольких местах.
 public class Main {
     static Scanner scanner;
     static boolean isLoggedIn = false;
@@ -114,7 +120,15 @@ public class Main {
             }
         }
     }
-
+//KISS / корректность логики
+//При логине проверяется только username,
+// пароль не сравнивается с введенным значением
+// (хоть и запрашивается у пользователя).
+// Для учебного примера это демонстрирует плохую практику.
+// Рекомендация: добавить сравнение хешированного пароля
+// или явно прокомментировать,
+// что логика намеренно упрощена/некорректна.
+// Так пример станет понятнее и логичнее.
     static void login(D database) {
         System.out.print("Enter username: ");
         String username = scanner.nextLine();
@@ -156,7 +170,12 @@ public class Main {
             System.out.println("Registration failed.");
         }
     }
-
+//Логика добавления статьи повторяется в методах createArticle,
+// addArticle(D) и addArticle(String, String, D):
+// везде создается Article и вызывается database.ca(...).
+// Рекомендация: оставить один метод, а остальные либо удалить,
+// либо переиспользовать его (например, один публичный метод вызывает приватный, в котором вся логика).
+// Это уменьшит дублирование и упростит изменения.
     static void createArticle(D database) {
         System.out.print("Enter article title: ");
         String title = scanner.nextLine();
@@ -181,7 +200,14 @@ public class Main {
             }
         }
     }
-
+//KISS / читаемость
+//Методы с одинаковыми названиями (deleteUser,
+// changeUserPassword) имеют разную сигнатуру и используются
+// в разных сценариях, плюс рядом есть viewArticles и viewAllArticles с похожим смыслом.
+// Это затрудняет чтение и понимание кода.
+// Рекомендация: согласовать имена с их назначением, например deleteUserById, promptAndDeleteUser,
+// showAllArticles,
+// и убрать неиспользуемые/дублирующие варианты.
     static void deleteUser(long userId, D database) {
         if (isAdministrator) {
             boolean deleted = database.du((int) userId);
@@ -206,6 +232,15 @@ public class Main {
             }
         }
     }
+    //YAGNI
+    //В классе есть несколько методов с очень похожей логикой,
+    // например createArticle и addArticle,
+    // при этом фактически используется только один вариант.
+    // Ненужный код усложняет чтение и создает впечатление,
+    // что он где-то применяется.
+    // Рекомендация: удалить неиспользуемые методы
+    // или объединить их, оставив одну явную точку входа.
+    // Это уменьшит «шум» и упростит работу с кодом.
 
     // Метод для добавления статьи
     static void addArticle(String title, String content, D database) {
